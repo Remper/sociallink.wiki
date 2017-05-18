@@ -23,7 +23,7 @@ The Candidate Acquisition phase is represented by the `eu.fbk.fm.alignments.pipe
 
 ### Candidate Selection
 
-Candidate Acquisition phase is represented by the `eu.fbk.fm.alignments.pipeline.ScoreEntities` class. It takes all entity-candidate pair from the database, extracts features, queries the DNN API installed separately (see [Remper/pokedem_models repository](https://github.com/Remper/pokedem_models), select the best candidate and saves everything back to the database. `eu.fbk.fm.alignments.scorer` package contains implementations of all features and feature set strategies.
+Candidate Acquisition phase is represented by the `eu.fbk.fm.alignments.pipeline.ScoreEntities` class. It takes all entity-candidate pair from the database, extracts features, queries the DNN API installed separately (see [pokedem-models repository](https://github.com/Remper/pokedem-models), select the best candidate and saves everything back to the database. `eu.fbk.fm.alignments.scorer` package contains implementations of all features and feature set strategies.
 
 From this point the database contains the resource in the `alignments` table that can be queried directly or extracted in various formats such as RDF of CSV.
 
