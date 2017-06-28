@@ -1,4 +1,12 @@
-## SocialLink source code
+# SocialLink source code
+
+The code is split into a set of executable steps that are described below. Please consult help for each of the classes to run the system.
+
+## Installation
+
+Checkout and run ```mvn package``` in order to produce Java .jar file. The latest release is also downloadable on [releases page](https://github.com/Remper/sociallink/releases).
+
+## Code Organisation and pipeline description
 
 `align` component contains everything needed to recreate the resource from scratch. The software covers the four main blocks described in our recent paper: *data acquisition* phase that populates the **User Index** and the **Entity Index** from raw twitter data and DBpedia chapters, *candidate acquisition* phase that populates the list of candidate profiles for each entity and *candidate selection* phase that produces final alignments. This module also contains an evaluation pipeline used to benchmark and debug the approach.
 
@@ -26,6 +34,30 @@ The Candidate Acquisition phase is represented by the `eu.fbk.fm.alignments.pipe
 Candidate Acquisition phase is represented by the `eu.fbk.fm.alignments.pipeline.ScoreEntities` class. It takes all entity-candidate pair from the database, extracts features, queries the DNN API installed separately (see [pokedem-models repository](https://github.com/Remper/pokedem-models), select the best candidate and saves everything back to the database. `eu.fbk.fm.alignments.scorer` package contains implementations of all features and feature set strategies.
 
 From this point the database contains the resource in the `alignments` table that can be queried directly or extracted in various formats such as RDF of CSV.
+
+### Production pipeline
+
+Once the index is populated and Virtuoso endpoint is set up, the resource is produced by running two consecutive scripts under the ```eu.fbk.fm.alignments.pipeline``` package: 
+- ```SubmitEntities``` that read the list of entities to resolve, runs them through the Candidate Acquisition phase and submits the unscored candidates to the database.
+- ```ScoreEntities``` reads the entity-candidate pairs from the database and scores them
+
+After that the ```is_alignment``` flag is set using the following query:
+```
+UPDATE alignments SET is_alignment = true FROM
+(SELECT resource_id, MAX(uid), MAX(max_score) AS score FROM (
+    SELECT 
+        resource_id, uid,
+        nth_value(score, 1) OVER w AS max_score, 
+        nth_value(score, 2) OVER w AS next_score
+    FROM alignments 
+    WINDOW w AS (PARTITION BY resource_id ORDER BY score DESC ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)
+) AS a
+GROUP BY resource_id
+HAVING MAX(max_score) > :min_score AND MAX(max_score) - MAX(next_score) > :min_improvement) AS b
+WHERE alignments.resource_id = b.resource_id AND alignments.score = b.score
+```
+
+Note the two thresholds that are supplied as parameters to the query: ```:min_score``` and ```:min_improvement```
 
 ### Evaluation
 
