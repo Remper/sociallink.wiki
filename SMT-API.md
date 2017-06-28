@@ -3,6 +3,12 @@
 Social Media Toolkit provides some additional functionality on top 
 of the SocialLink. Most of the functionality is exposed via an API for which the **smt-ui** component provides the UI.
 
+## Installation
+
+Checkout and run ```mvn package```. Note that since we haven't yet released any version of ```align``` component to Maven Central it is required that you build the ```align``` component with ```mvn install``` command before building the Social Media Toolkit.
+
+```eu.fbk.ict.fm.smt.Application``` acts as a startup script for the API. Please refer to script's help for the details on how to run it.
+
 ## SMT API Documentation
 
 ### Alignments
